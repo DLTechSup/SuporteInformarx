@@ -263,7 +263,7 @@ h4 { margin: 0; font: 600 var(--text-lg)/1.3 var(--font-body); }
         <p class="adm-note" id="eFim"></p>
         <div class="adm-bar">
           <button type="button" class="abtn y" id="eSalvar">Salvar</button>
-          <button type="button" class="abtn" id="eAviso">Copiar aviso do valor</button>
+          <button type="button" class="abtn" id="eAviso">Copiar aviso ao cliente</button>
           <button type="button" class="abtn" id="eAditivo">Gerar aditivo</button>
           <button type="button" class="abtn" id="eFechar">Fechar</button>
           <button type="button" class="abtn r" id="eExcluir">Excluir</button>
@@ -290,7 +290,7 @@ h4 { margin: 0; font: 600 var(--text-lg)/1.3 var(--font-body); }
 
 <script>
 (function(){
-  var KEY='informarx_admin_v2', BASE=50, EXTRA=25, INCL=2;
+  var KEY='informarx_admin_v2', BASE=50, EXTRA=0, INCL=0;
   var $=function(id){return document.getElementById(id)};
   var brl=function(v){return 'R$ '+v.toFixed(2).replace('.',',')};
   var valor=function(n){return BASE+Math.max(0,n-INCL)*EXTRA};
@@ -395,7 +395,7 @@ h4 { margin: 0; font: 600 var(--text-lg)/1.3 var(--font-body); }
     });
     var n=edit.pcs.length, ex=Math.max(0,n-INCL);
     $('eValor').textContent=brl(valor(n));
-    $('eDet').textContent=n+' computador'+(n===1?'':'es')+(ex?' (R$ 50,00 + '+ex+' × R$ 25,00)':' (até 2 incluídos)');
+    $('eDet').textContent=n+' computador'+(n===1?'':'es')+', valor fixo para todos os computadores da empresa';
     var fim=fimContrato($('eInicio').value);
     $('eFim').textContent=fim?'Contrato de 12 meses até '+fim.toLocaleDateString('pt-BR')+'.':'Preencha o início do contrato quando o primeiro pagamento for confirmado. Para transformar uma reserva em plano, complete os IDs e mude a situação para Ativo.';
   }
@@ -435,8 +435,8 @@ h4 { margin: 0; font: 600 var(--text-lg)/1.3 var(--font-body); }
     add('p','A partir de '+quandoTxt(ad.quando)+', '+(ad.novos.length===1?'fica incluído no contrato o computador abaixo:':'ficam incluídos no contrato os computadores abaixo:'),'dest');
     var ul=el('ul');ad.novos.forEach(function(p){ul.appendChild(el('li',{text:'ID do AnyDesk '+p.id+', '+p.tipo}))});d.appendChild(ul);
     if(nNb)add('p','Notebook: a instalação do Getran em notebook custa R$ 250,00, pagos uma única vez por notebook, fora da mensalidade.');
-    add('h4','Novo valor da mensalidade');
-    add('p','A mensalidade passa de '+brl(ad.antes)+' para '+brl(ad.depois)+(ex?' (R$ 50,00 do plano + '+ex+' × R$ 25,00 de computador adicional)':'')+', a partir do próximo vencimento, dia '+c.venc+'.','dest');
+    add('h4','Mensalidade');
+    add('p',ad.antes===ad.depois?'A mensalidade continua em '+brl(ad.depois)+'. A inclusão de computadores da empresa não tem cobrança adicional.':'A mensalidade passa de '+brl(ad.antes)+' para '+brl(ad.depois)+', a partir do próximo vencimento, dia '+c.venc+'.','dest');
     add('h4','Computadores do contrato após este aditivo ('+ad.total+')');
     var ul2=el('ul');(ad.todos||[]).forEach(function(p,i){ul2.appendChild(el('li',{text:'Computador '+(i+1)+': ID '+p.id+', '+p.tipo}))});d.appendChild(ul2);
     add('h4','Demais condições');
@@ -447,7 +447,7 @@ h4 { margin: 0; font: 600 var(--text-lg)/1.3 var(--font-body); }
       '*INCLUSÃO DE COMPUTADOR*','A partir desta data, '+(ad.novos.length===1?'fica incluído no contrato o computador:':'ficam incluídos no contrato os computadores:')];
     ad.novos.forEach(function(p){L.push('• ID do AnyDesk '+p.id+' - '+p.tipo)});
     if(nNb)L.push('Notebook: a instalação do Getran custa R$ 250,00, pagos uma única vez, fora da mensalidade.');
-    L.push('','*NOVO VALOR DA MENSALIDADE*','De '+brl(ad.antes)+' para *'+brl(ad.depois)+'*'+(ex?' (R$ 50,00 do plano + '+ex+' × R$ 25,00)':'')+', a partir do próximo vencimento, dia '+c.venc+'.','',
+    L.push('','*MENSALIDADE*',ad.antes===ad.depois?'Continua em *'+brl(ad.depois)+'*, sem cobrança adicional por computador.':'De '+brl(ad.antes)+' para *'+brl(ad.depois)+'*, a partir do próximo vencimento, dia '+c.venc+'.','',
       '*Computadores do contrato ('+ad.total+'):*');
     (ad.todos||[]).forEach(function(p,i){L.push((i+1)+') ID '+p.id+' - '+p.tipo)});
     L.push('','As outras condições do contrato continuam as mesmas, incluindo o prazo de 12 meses e a regra de cancelamento.','','Para confirmar, responda: *De acordo*.');
@@ -464,7 +464,7 @@ h4 { margin: 0; font: 600 var(--text-lg)/1.3 var(--font-body); }
   }
   function aviso(){
     coletar();var n=edit.pcs.length, ex=Math.max(0,n-INCL);
-    var t='Olá'+(edit.resp?', '+edit.resp.split(' ')[0]:'')+'! Aqui é o suporte da Inform@rx.\n\nAtualizamos o plano de suporte'+(edit.nome?' da '+edit.nome:'')+': agora são '+n+' computador'+(n===1?'':'es')+' registrado'+(n===1?'':'s')+'.\n\nCom isso, a mensalidade passa a ser de '+brl(valor(n))+(ex?' (R$ 50,00 do plano + '+ex+' × R$ 25,00 de computador adicional)':'')+', a partir do próximo vencimento, dia '+edit.venc+'.\n\nQualquer dúvida, é só chamar.';
+    var t='Olá'+(edit.resp?', '+edit.resp.split(' ')[0]:'')+'! Aqui é o suporte da Inform@rx.\n\nAtualizamos o plano de suporte'+(edit.nome?' da '+edit.nome:'')+': agora são '+n+' computador'+(n===1?'':'es')+' registrado'+(n===1?'':'s')+'.\n\nA mensalidade continua em '+brl(valor(n))+', sem cobrança adicional por computador.\n\nQualquer dúvida, é só chamar.';
     copiar(t,$('eMsg'),'Aviso copiado. Cole na conversa do cliente no WhatsApp.');
   }
   function copiar(t,msgEl,ok){
